@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#B84A62">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <title>Orçamento Rápido · Macarons, Bolo & Kit Festa</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="apple-touch-icon" href="./icon.svg">
+  <link rel="manifest" href="./manifest.json">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Cabeçalho -->
+    <header class="app-header">
+      <div class="brand">
+        <img src="./icon.svg" alt="" class="brand-icon" width="38" height="38">
+        <div>
+          <h1 class="brand-title">Orçamento Rápido</h1>
+          <p class="brand-subtitle" id="brand-subtitle">Macarons · Brasília-DF</p>
+        </div>
+      </div>
+      <button type="button" id="btn-open-sheet" class="btn-settings" aria-haspopup="dialog" aria-controls="settings-sheet">
+        <span class="settings-dot" id="settings-dot" hidden aria-hidden="true"></span>
+        <span>Ajustar rotina e custos</span>
+      </button>
+    </header>
+
+    <!-- Navegação por Abas -->
+    <nav class="app-tabs" role="tablist" aria-label="Produtos">
+      <button type="button" role="tab" id="tab-btn-macarons" class="app-tab is-active" aria-selected="true" aria-controls="tab-panel-macarons" data-app-tab="macarons">
+        Macarons
+      </button>
+      <button type="button" role="tab" id="tab-btn-bolo" class="app-tab" aria-selected="false" aria-controls="tab-panel-bolo" data-app-tab="bolo">
+        Bolo &amp; Kit Festa
+      </button>
+    </nav>
+
+    <main class="main-content">
+      <div id="tab-panel-macarons" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-macarons">
+      <!-- Seleção rápida do pedido -->
+      <section class="card order-section" aria-label="Escolha o pedido">
+        <div class="order-pills" role="group" aria-label="Tipo de pedido">
+          <button type="button" class="order-pill is-active" data-order="torre">
+            <span class="order-pill-title">Torre</span>
+            <span class="order-pill-sub">40 un</span>
+          </button>
+          <button type="button" class="order-pill" data-order="unidade">
+            <span class="order-pill-title">Unidade</span>
+            <span class="order-pill-sub">1 un</span>
+          </button>
+          <button type="button" class="order-pill" data-order="custom">
+            <span class="order-pill-title">Outra qtd</span>
+            <span class="order-pill-sub" id="custom-pill-sub">12 un</span>
+          </button>
+        </div>
+
+        <div id="custom-qty-panel" class="custom-qty-panel" hidden>
+          <div class="qty-chips" role="group" aria-label="Quantidades comuns">
+            <button type="button" class="chip-btn" data-qty="6">6 un</button>
+            <button type="button" class="chip-btn is-selected" data-qty="12">12 un</button>
+            <button type="button" class="chip-btn" data-qty="20">20 un</button>
+            <button type="button" class="chip-btn" data-qty="30">30 un</button>
+            <button type="button" class="chip-btn" data-qty="50">50 un</button>
+          </div>
+          <div class="qty-stepper">
+            <button type="button" id="btn-qty-minus" class="stepper-btn" aria-label="Diminuir quantidade">−</button>
+            <label class="stepper-input-wrap" for="input-custom-qty">
+              <input type="number" id="input-custom-qty" inputmode="numeric" min="1" max="500" value="12">
+              <span class="stepper-unit">macarons</span>
+            </label>
+            <button type="button" id="btn-qty-plus" class="stepper-btn" aria-label="Aumentar quantidade">+</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3 Cartões de leitura imediata -->
+      <section class="summary-grid" aria-label="Resumo do orçamento">
+        <!-- Preço para cobrar (destaque no topo no mobile para leitura imediata) -->
+        <article class="kpi-card kpi-hero">
+          <div class="kpi-top-row">
+            <span class="kpi-label">Preço para cobrar</span>
+            <span class="kpi-badge" id="badge-pagamento">no Pix</span>
+          </div>
+          <div class="kpi-value tabular" id="val-preco">R$ 265,33</div>
+          <div class="kpi-sub tabular" id="sub-preco">40 un · R$ 6,63 por macaron</div>
+        </article>
+
+        <!-- Quanto eu gasto + Quanto sobra livre -->
+        <div class="kpi-pair">
+          <article class="kpi-card kpi-cost">
+            <span class="kpi-label">Quanto eu gasto</span>
+            <div class="kpi-value tabular" id="val-gasto">R$ 119,40</div>
+            <div class="kpi-sub tabular" id="sub-gasto">R$ 2,98 / un</div>
+          </article>
+
+          <article class="kpi-card kpi-profit" id="card-lucro">
+            <span class="kpi-label">Quanto sobra livre</span>
+            <div class="kpi-value tabular" id="val-lucro">R$ 145,93</div>
+            <div class="kpi-sub tabular" id="sub-lucro">55,0% livre</div>
+          </article>
+        </div>
+      </section>
+
+      <!-- Gráfico de barra empilhada horizontal + legenda em lista -->
+      <section class="card chart-card" aria-label="Para onde vai o valor cobrado">
+        <div class="section-head">
+          <h2 class="section-title">Para onde vai cada real</h2>
+          <span class="section-caption" id="chart-routine-note">1 fornada · 10% perda</span>
+        </div>
+
+        <div id="loss-warning" class="loss-warning" hidden role="status">
+          Esse preço não cobre os seus gastos e a taxa. Aumente o valor para não ter prejuízo.
+        </div>
+
+        <div class="chart-wrap">
+          <canvas id="breakdown-chart" aria-label="Gráfico de divisão do preço"></canvas>
+          <div id="fallback-bar" class="fallback-bar" hidden aria-hidden="true"></div>
+        </div>
+
+        <ul id="chart-legend" class="legend-list"></ul>
+      </section>
+
+      <!-- Controles fáceis no polegar -->
+      <section class="card controls-card" aria-label="Ajustes rápidos do orçamento">
+        <!-- Seletor Modo A vs Modo B -->
+        <div class="mode-switch" role="tablist" aria-label="Modo de cálculo">
+          <button type="button" role="tab" id="tab-modo-a" class="mode-tab is-active" aria-selected="true" data-mode="margem">
+            Calcular preço
+          </button>
+          <button type="button" role="tab" id="tab-modo-b" class="mode-tab" aria-selected="false" data-mode="preco">
+            E se eu cobrar R$ X?
+          </button>
+        </div>
+
+        <!-- Painel Modo A: Slider de margem desejada -->
+        <div id="panel-modo-a" class="control-block">
+          <div class="control-header">
+            <label for="slider-margem" class="control-label">Quanto quero que sobre livre</label>
+            <span class="control-pill tabular" id="label-margem">55%</span>
+          </div>
+          <input type="range" id="slider-margem" class="range-slider" min="20" max="65" step="1" value="55">
+          <div class="range-scale">
+            <span>20%</span>
+            <span>40%</span>
+            <span>55% (padrão)</span>
+            <span>65%</span>
+          </div>
+        </div>
+
+        <!-- Painel Modo B: Preço fechado -->
+        <div id="panel-modo-b" class="control-block" hidden>
+          <div class="control-header">
+            <label for="input-preco-manual" class="control-label">Se eu fechar o pedido por:</label>
+          </div>
+          <div class="currency-input-wrap">
+            <span class="currency-prefix">R$</span>
+            <input type="text" id="input-preco-manual" inputmode="decimal" autocomplete="off" value="265,33" aria-label="Preço fechado em reais">
+          </div>
+          <div class="price-suggestions" id="price-suggestions" aria-label="Sugestões rápidas de preço"></div>
+        </div>
+
+        <!-- Slider de Perda de casquinhas -->
+        <div class="control-block">
+          <div class="control-header">
+            <label for="slider-perda" class="control-label">Perda de casquinhas</label>
+            <span class="control-pill tabular" id="label-perda">10%</span>
+          </div>
+          <input type="range" id="slider-perda" class="range-slider" min="0" max="20" step="1" value="10">
+          <p class="control-hint">Casquinhas rachadas ou fora do padrão (incide só em ingredientes, luz e gás).</p>
+        </div>
+
+        <!-- Forma de pagamento -->
+        <div class="control-block">
+          <div class="control-header">
+            <span class="control-label">Forma de pagamento</span>
+            <span class="control-pill tabular" id="label-taxa">0,0%</span>
+          </div>
+          <div class="pay-pills" role="group" aria-label="Atalhos de pagamento">
+            <button type="button" class="pay-pill is-active" data-taxa="0">
+              <span>Pix</span>
+              <small>0%</small>
+            </button>
+            <button type="button" class="pay-pill" data-taxa="2">
+              <span>Débito</span>
+              <small>2%</small>
+            </button>
+            <button type="button" class="pay-pill" data-taxa="4">
+              <span>Crédito</span>
+              <small>4%</small>
+            </button>
+          </div>
+          <div class="taxa-slider-row">
+            <label for="slider-taxa" class="taxa-slider-label">Outra taxa da maquininha:</label>
+            <input type="range" id="slider-taxa" class="range-slider range-slider-sm" min="0" max="10" step="0.5" value="0">
+          </div>
+        </div>
+      </section>
+
+      <!-- Ação principal: Copiar para WhatsApp -->
+      <section class="action-bar" aria-label="Enviar orçamento">
+        <button type="button" id="btn-copy-whatsapp" class="btn-primary">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+          </svg>
+          <span>Copiar orçamento para WhatsApp</span>
+        </button>
+        <a id="btn-open-whatsapp" class="btn-whatsapp-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="Abrir direto no WhatsApp">
+          Abrir WhatsApp
+        </a>
+      </section>
+      </div>
+
+      <!-- Aba 2: Bolo & Kit Festa -->
+      <div id="tab-panel-bolo" class="tab-panel" role="tabpanel" aria-labelledby="tab-btn-bolo" hidden>
+        <!-- Seleção rápida: Bolo vs Kit Festa -->
+        <section class="card order-section" aria-label="Escolha o pedido de bolo ou kit festa">
+          <div class="order-pills order-pills-2" role="group" aria-label="Tipo de pedido de bolo">
+            <button type="button" class="order-pill cake-order-pill is-active" data-cake-order="bolo">
+              <span class="order-pill-title">Bolo</span>
+              <span class="order-pill-sub">10 pessoas</span>
+            </button>
+            <button type="button" class="order-pill cake-order-pill" data-cake-order="kit">
+              <span class="order-pill-title">Kit Festa</span>
+              <span class="order-pill-sub">Bolo + 25 doces</span>
+            </button>
+          </div>
+
+          <div class="cake-qty-row">
+            <span class="cake-qty-label">Quantidade</span>
+            <div class="qty-stepper qty-stepper-compact">
+              <button type="button" id="btn-cake-qty-minus" class="stepper-btn" aria-label="Diminuir quantidade de bolos ou kits">−</button>
+              <label class="stepper-input-wrap" for="input-cake-qty">
+                <input type="number" id="input-cake-qty" inputmode="numeric" min="1" max="50" value="1">
+                <span class="stepper-unit" id="cake-qty-unit">bolo</span>
+              </label>
+              <button type="button" id="btn-cake-qty-plus" class="stepper-btn" aria-label="Aumentar quantidade de bolos ou kits">+</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3 Cartões de leitura imediata -->
+        <section class="summary-grid" aria-label="Resumo do orçamento do bolo">
+          <article class="kpi-card kpi-hero">
+            <div class="kpi-top-row">
+              <span class="kpi-label">Preço para cobrar</span>
+              <span class="kpi-badge" id="cake-badge-pagamento">no Pix</span>
+            </div>
+            <div class="kpi-value tabular" id="cake-val-preco">R$ 85,30</div>
+            <div class="kpi-sub tabular" id="cake-sub-preco">Bolo Massa Branca (10 pessoas)</div>
+          </article>
+
+          <div class="kpi-pair">
+            <article class="kpi-card kpi-cost">
+              <span class="kpi-label">Quanto eu gasto</span>
+              <div class="kpi-value tabular" id="cake-val-gasto">R$ 24,74</div>
+              <div class="kpi-sub tabular" id="cake-sub-gasto">Ingredientes + emb. + luz</div>
+            </article>
+
+            <article class="kpi-card kpi-profit" id="cake-card-lucro">
+              <span class="kpi-label">Quanto sobra livre</span>
+              <div class="kpi-value tabular" id="cake-val-lucro">R$ 60,56</div>
+              <div class="kpi-sub tabular" id="cake-sub-lucro">71,0% livre</div>
+            </article>
+          </div>
+        </section>
+
+        <!-- Gráfico de barra empilhada horizontal + legenda -->
+        <section class="card chart-card" aria-label="Para onde vai o valor cobrado do bolo">
+          <div class="section-head">
+            <h2 class="section-title">Para onde vai cada real</h2>
+            <span class="section-caption" id="cake-chart-note">Forno + Freezer (1,65 kWh)</span>
+          </div>
+
+          <div id="cake-loss-warning" class="loss-warning" hidden role="status">
+            Esse preço não cobre os seus gastos e a taxa. Aumente o valor para não ter prejuízo.
+          </div>
+
+          <div class="chart-wrap">
+            <canvas id="cake-breakdown-chart" aria-label="Gráfico de divisão do preço do bolo"></canvas>
+            <div id="cake-fallback-bar" class="fallback-bar" hidden aria-hidden="true"></div>
+          </div>
+
+          <ul id="cake-chart-legend" class="legend-list"></ul>
+        </section>
+
+        <!-- Controles fáceis no polegar -->
+        <section class="card controls-card" aria-label="Ajustes rápidos do bolo e kit festa">
+          <div class="mode-switch" role="tablist" aria-label="Modo de cálculo do bolo">
+            <button type="button" role="tab" id="cake-tab-modo-a" class="mode-tab cake-mode-tab is-active" aria-selected="true" data-cake-mode="margem">
+              Calcular preço
+            </button>
+            <button type="button" role="tab" id="cake-tab-modo-b" class="mode-tab cake-mode-tab" aria-selected="false" data-cake-mode="preco">
+              E se eu cobrar R$ X?
+            </button>
+          </div>
+
+          <!-- Painel Modo A: Slider de margem -->
+          <div id="cake-panel-modo-a" class="control-block">
+            <div class="control-header">
+              <label for="cake-slider-margem" class="control-label">Quanto quero que sobre livre</label>
+              <span class="control-pill tabular" id="cake-label-margem">71%</span>
+            </div>
+            <input type="range" id="cake-slider-margem" class="range-slider" min="30" max="80" step="1" value="71">
+            <div class="range-scale">
+              <span>30%</span>
+              <span>50%</span>
+              <span>71% (padrão)</span>
+              <span>80%</span>
+            </div>
+          </div>
+
+          <!-- Painel Modo B: Preço fechado -->
+          <div id="cake-panel-modo-b" class="control-block" hidden>
+            <div class="control-header">
+              <label for="cake-input-preco-manual" class="control-label">Se eu fechar o pedido por:</label>
+            </div>
+            <div class="currency-input-wrap">
+              <span class="currency-prefix">R$</span>
+              <input type="text" id="cake-input-preco-manual" inputmode="decimal" autocomplete="off" value="85,00" aria-label="Preço fechado do bolo ou kit em reais">
+            </div>
+            <div class="price-suggestions" id="cake-price-suggestions" aria-label="Sugestões rápidas de preço"></div>
+          </div>
+
+          <!-- Custos invisíveis -->
+          <div class="control-block">
+            <div class="control-header">
+              <label for="cake-slider-invisiveis" class="control-label">Custos invisíveis (gás, água, limpeza)</label>
+              <span class="control-pill tabular" id="cake-label-invisiveis">0%</span>
+            </div>
+            <input type="range" id="cake-slider-invisiveis" class="range-slider range-slider-sm" min="0" max="25" step="1" value="0">
+            <div class="qty-chips" style="margin-top: 8px;">
+              <button type="button" class="chip-btn cake-inv-chip is-selected" data-inv="0">0%</button>
+              <button type="button" class="chip-btn cake-inv-chip" data-inv="10">+10%</button>
+              <button type="button" class="chip-btn cake-inv-chip" data-inv="15">+15%</button>
+              <button type="button" class="chip-btn cake-inv-chip" data-inv="20">+20%</button>
+            </div>
+          </div>
+
+          <!-- Mão de obra fixa -->
+          <div class="control-block">
+            <div class="control-header">
+              <label for="cake-input-mao-obra" class="control-label">Mão de obra fixa (R$)</label>
+            </div>
+            <div class="currency-input-wrap currency-input-sm">
+              <span class="currency-prefix">R$</span>
+              <input type="text" id="cake-input-mao-obra" inputmode="decimal" autocomplete="off" value="0,00" aria-label="Mão de obra fixa em reais">
+            </div>
+            <div class="qty-chips" style="margin-top: 8px;">
+              <button type="button" class="chip-btn cake-mao-chip is-selected" data-cake-mao="0">R$ 0</button>
+              <button type="button" class="chip-btn cake-mao-chip" data-cake-mao="15">R$ 15</button>
+              <button type="button" class="chip-btn cake-mao-chip" data-cake-mao="25">R$ 25</button>
+              <button type="button" class="chip-btn cake-mao-chip" data-cake-mao="40">R$ 40</button>
+            </div>
+          </div>
+
+          <!-- Forma de pagamento -->
+          <div class="control-block">
+            <div class="control-header">
+              <span class="control-label">Forma de pagamento</span>
+              <span class="control-pill tabular" id="cake-label-taxa">0,0%</span>
+            </div>
+            <div class="pay-pills" role="group" aria-label="Atalhos de pagamento do bolo">
+              <button type="button" class="pay-pill cake-pay-pill is-active" data-cake-taxa="0">
+                <span>Pix</span>
+                <small>0%</small>
+              </button>
+              <button type="button" class="pay-pill cake-pay-pill" data-cake-taxa="2">
+                <span>Débito</span>
+                <small>2%</small>
+              </button>
+              <button type="button" class="pay-pill cake-pay-pill" data-cake-taxa="4">
+                <span>Crédito</span>
+                <small>4%</small>
+              </button>
+            </div>
+            <div class="taxa-slider-row">
+              <label for="cake-slider-taxa" class="taxa-slider-label">Outra taxa da maquininha:</label>
+              <input type="range" id="cake-slider-taxa" class="range-slider range-slider-sm" min="0" max="10" step="0.5" value="0">
+            </div>
+          </div>
+        </section>
+
+        <!-- Ingredientes e Extras do Pedido -->
+        <section class="card items-card" aria-label="Ingredientes e extras do pedido">
+          <div class="items-card-head">
+            <div>
+              <h2 class="section-title">Ingredientes e Extras do Pedido</h2>
+              <p class="section-caption tabular" id="cake-items-summary">9 itens ativos · R$ 23,00</p>
+            </div>
+            <button type="button" id="btn-toggle-cake-items" class="items-toggle-btn" aria-expanded="false" aria-controls="cake-items-body">
+              Ver itens
+            </button>
+          </div>
+
+          <button type="button" id="btn-add-cake-item" class="btn-add-item">
+            + Adicionar ingrediente ou item
+          </button>
+
+          <div id="cake-items-body" class="cake-items-body" hidden>
+            <div id="cake-items-list" class="cake-items-list"></div>
+            <div class="cake-items-footer">
+              <button type="button" id="btn-reset-cake-recipe" class="btn-reset-recipe">
+                Restaurar receita padrão
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Ação principal: WhatsApp -->
+        <section class="action-bar" aria-label="Enviar orçamento do bolo">
+          <div class="wa-format-switch" role="tablist" aria-label="Formato da mensagem de WhatsApp">
+            <button type="button" role="tab" class="wa-format-btn is-active" aria-selected="true" data-wa-format="cliente">
+              Para o cliente
+            </button>
+            <button type="button" role="tab" class="wa-format-btn" aria-selected="false" data-wa-format="interno">
+              Resumo de custos
+            </button>
+          </div>
+
+          <button type="button" id="btn-cake-copy-whatsapp" class="btn-primary">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
+            </svg>
+            <span>Copiar orçamento para WhatsApp</span>
+          </button>
+          <a id="btn-cake-open-whatsapp" class="btn-whatsapp-link" href="https://wa.me/" target="_blank" rel="noopener noreferrer" aria-label="Abrir orçamento do bolo no WhatsApp">
+            Abrir WhatsApp
+          </a>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Toast de confirmação -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    Orçamento copiado! Agora é só colar no WhatsApp.
+  </div>
+
+  <!-- Gaveta inferior: Ajustar rotina e custos -->
+  <div id="sheet-backdrop" class="sheet-backdrop" hidden></div>
+  <section id="settings-sheet" class="bottom-sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="sheet-title" class="sheet-title">Ajustar rotina e custos</h2>
+        <p class="sheet-subtitle">Fica salvo automaticamente neste celular</p>
+      </div>
+      <button type="button" id="btn-close-sheet" class="btn-close-sheet" aria-label="Fechar ajustes">✕</button>
+    </div>
+
+    <div class="sheet-body">
+      <!-- Rotina do pedido (Macarons) -->
+      <div class="sheet-group" data-sheet-tab="macarons">
+        <h3 class="sheet-group-title">Rotina de produção</h3>
+
+        <div class="field-block">
+          <span class="field-label">Quantas fornadas seguidas no forno?</span>
+          <p class="field-hint">O pré-aquecimento do Progás divide entre as fornadas seguidas.</p>
+          <div class="batch-pills" role="group" aria-label="Fornadas seguidas">
+            <button type="button" class="batch-pill is-active" data-fornadas="1">1 fornada</button>
+            <button type="button" class="batch-pill" data-fornadas="2">2 seguidas</button>
+            <button type="button" class="batch-pill" data-fornadas="3">3 seguidas</button>
+            <button type="button" class="batch-pill" data-fornadas="4">4 seguidas</button>
+          </div>
+          <div class="live-note tabular" id="note-util-lote">
+            Luz e gás: R$ 0,79 por receita de 30 un (R$ 0,0264/un)
+          </div>
+        </div>
+
+        <div class="field-block">
+          <label for="input-mao-obra" class="field-label">Mão de obra / montagem do pedido (R$)</label>
+          <p class="field-hint">Opcional: some um valor fixo pelo seu tempo ou montagem da torre.</p>
+          <div class="currency-input-wrap currency-input-sm">
+            <span class="currency-prefix">R$</span>
+            <input type="text" id="input-mao-obra" inputmode="decimal" value="0,00">
+          </div>
+          <div class="qty-chips" style="margin-top: 8px;">
+            <button type="button" class="chip-btn mao-chip" data-mao="0">R$ 0</button>
+            <button type="button" class="chip-btn mao-chip" data-mao="25">R$ 25</button>
+            <button type="button" class="chip-btn mao-chip" data-mao="50">R$ 50</button>
+            <button type="button" class="chip-btn mao-chip" data-mao="80">R$ 80</button>
+          </div>
+        </div>
+
+        <label class="toggle-row" for="toggle-emb-dupla">
+          <div>
+            <span class="field-label">Embalagem dupla (Torre + individual)</span>
+            <p class="field-hint">Soma embalagem avulsa + estrutura da torre (R$ 1,80/un).</p>
+          </div>
+          <input type="checkbox" id="toggle-emb-dupla" class="toggle-input">
+        </label>
+      </div>
+
+      <!-- Meus custos -->
+      <div class="sheet-group">
+        <h3 class="sheet-group-title">Meus custos (Brasília-DF)</h3>
+
+        <div class="inputs-grid">
+          <div class="field-block" data-sheet-tab="macarons">
+            <label for="input-ing-unit" class="field-label">Ingredientes / un (R$)</label>
+            <div class="currency-input-wrap currency-input-sm">
+              <span class="currency-prefix">R$</span>
+              <input type="text" id="input-ing-unit" inputmode="decimal" value="1,85">
+            </div>
+            <p class="field-hint tabular" id="note-ing-lote">Receita de 30 un: R$ 55,50</p>
+          </div>
+
+          <div class="field-block" data-sheet-tab="macarons">
+            <label for="input-emb-avulsa" class="field-label">Embalagem avulsa (R$/un)</label>
+            <div class="currency-input-wrap currency-input-sm">
+              <span class="currency-prefix">R$</span>
+              <input type="text" id="input-emb-avulsa" inputmode="decimal" value="0,90">
+            </div>
+          </div>
+
+          <div class="field-block" data-sheet-tab="macarons">
+            <label for="input-custo-torre" class="field-label">Estrutura torre 40 un (R$)</label>
+            <div class="currency-input-wrap currency-input-sm">
+              <span class="currency-prefix">R$</span>
+              <input type="text" id="input-custo-torre" inputmode="decimal" value="36,00">
+            </div>
+            <p class="field-hint tabular" id="note-torre-unit">Equivale a R$ 0,90/un</p>
+          </div>
+
+          <div class="field-block">
+            <label for="input-kwh" class="field-label">Luz elétrica (R$/kWh)</label>
+            <div class="currency-input-wrap currency-input-sm">
+              <span class="currency-prefix">R$</span>
+              <input type="text" id="input-kwh" inputmode="decimal" value="1,0541">
+            </div>
+            <p class="field-hint">Compartilhada entre Macarons e Bolo (DF: R$ 1,0541)</p>
+          </div>
+
+          <div class="field-block" data-sheet-tab="macarons">
+            <label for="input-p13" class="field-label">Botijão P13 13 kg (R$)</label>
+            <div class="currency-input-wrap currency-input-sm">
+              <span class="currency-prefix">R$</span>
+              <input type="text" id="input-p13" inputmode="decimal" value="106,36">
+            </div>
+            <p class="field-hint tabular" id="note-glp-kg">Gás GLP: R$ 8,18/kg</p>
+          </div>
+        </div>
+        <div class="live-note tabular" id="cake-note-energy-sheet" data-sheet-tab="bolo" hidden>
+          Energia Bolo/Kit (1,65 kWh): R$ 1,74 por pedido
+        </div>
+      </div>
+
+      <!-- Equipamentos calibrados (Macarons) -->
+      <div class="sheet-group equipment-box" data-sheet-tab="macarons">
+        <h3 class="sheet-group-title">Seus equipamentos já configurados</h3>
+        <ul class="equipment-list">
+          <li><strong>Batedeira KitchenAid Artisan (300 W):</strong> 7 min no máximo por receita</li>
+          <li><strong>Forno Progás 4 prateleiras (2.080 W):</strong> 7 min pré-aquecimento + 15 min a 115 °C</li>
+          <li><strong>Fogão a gás boca grande:</strong> 8 min em fogo alto (~29,3 g de GLP)</li>
+        </ul>
+      </div>
+
+      <!-- Equipamentos calibrados (Bolo & Kit Festa) -->
+      <div class="sheet-group equipment-box" data-sheet-tab="bolo" hidden>
+        <h3 class="sheet-group-title">Equipamentos de Bolo &amp; Kit Festa</h3>
+        <ul class="equipment-list">
+          <li><strong>Forno elétrico Best (2.000 W):</strong> 45 min (0,75 h) = 1,50 kWh</li>
+          <li><strong>Freezer Consul 540 L (ref. 534 L):</strong> 1 hora obrigatória a 150 W = 0,15 kWh</li>
+          <li><strong>Total energia obrigatória:</strong> 1,65 kWh por bolo ou kit</li>
+        </ul>
+        <p class="field-hint" style="margin-top: 10px; margin-bottom: 0;">
+          Para editar ingredientes, embalagens ou adicionar extras, use a seção <strong>Ingredientes e Extras do Pedido</strong> na aba Bolo &amp; Kit Festa.
+        </p>
+      </div>
+    </div>
+
+    <div class="sheet-footer">
+      <button type="button" id="btn-reset-defaults" class="btn-secondary">Restaurar padrão</button>
+      <button type="button" id="btn-save-sheet" class="btn-primary btn-sheet-done">Pronto</button>
+    </div>
+  </section>
+
+  <!-- Modal: Adicionar ou editar item do bolo/kit -->
+  <div id="item-modal-backdrop" class="sheet-backdrop modal-backdrop" hidden></div>
+  <section id="cake-item-modal" class="bottom-sheet modal-sheet" role="dialog" aria-modal="true" aria-labelledby="item-modal-title" hidden>
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <div class="sheet-header">
+      <div>
+        <h2 id="item-modal-title" class="sheet-title">Adicionar ingrediente ou item</h2>
+        <p class="sheet-subtitle">Recalcula o orçamento na hora</p>
+      </div>
+      <button type="button" id="btn-close-item-modal" class="btn-close-sheet" aria-label="Fechar formulário">✕</button>
+    </div>
+
+    <form id="cake-item-form" class="sheet-body" novalidate>
+      <div class="mode-switch" role="tablist" aria-label="Como informar o custo">
+        <button type="button" role="tab" class="mode-tab item-mode-tab is-active" aria-selected="true" data-item-mode="receita">
+          Por receita / embalagem
+        </button>
+        <button type="button" role="tab" class="mode-tab item-mode-tab" aria-selected="false" data-item-mode="fixo">
+          Valor fechado
+        </button>
+      </div>
+
+      <div class="field-block">
+        <label for="item-input-name" class="field-label">Nome do ingrediente ou item</label>
+        <input type="text" id="item-input-name" class="text-input" placeholder="Ex.: Morangos, Cacau em pó, Topo de bolo" autocomplete="off" required>
+      </div>
+
+      <div class="field-block">
+        <span class="field-label">Categoria</span>
+        <div class="pill-row pill-row-3" role="group" aria-label="Categoria do item">
+          <button type="button" class="pill-option item-cat-pill is-active" data-item-cat="ingrediente">Ingrediente</button>
+          <button type="button" class="pill-option item-cat-pill" data-item-cat="material">Material / Emb.</button>
+          <button type="button" class="pill-option item-cat-pill" data-item-cat="adicional">Adicional do cliente</button>
+        </div>
+      </div>
+
+      <div class="field-block">
+        <span class="field-label">Onde entra esse item?</span>
+        <div class="pill-row pill-row-3" role="group" aria-label="Onde o item é usado">
+          <button type="button" class="pill-option item-scope-pill is-active" data-item-scope="ambos">Bolo e Kit</button>
+          <button type="button" class="pill-option item-scope-pill" data-item-scope="bolo">Só Bolo</button>
+          <button type="button" class="pill-option item-scope-pill" data-item-scope="kit">Só Kit Festa</button>
+        </div>
+      </div>
+
+      <div id="item-receita-fields">
+        <div class="inline-2col">
+          <div class="field-block">
+            <label for="item-input-pack-price" class="field-label">Preço do pacote (R$)</label>
+            <div class="currency-input-wrap currency-input-sm">
+              <span class="currency-prefix">R$</span>
+              <input type="text" id="item-input-pack-price" inputmode="decimal" placeholder="18,00">
+            </div>
+          </div>
+
+          <div class="field-block">
+            <label for="item-input-pack-size" class="field-label">Tamanho do pacote</label>
+            <div class="currency-input-wrap currency-input-sm">
+              <input type="text" id="item-input-pack-size" inputmode="decimal" placeholder="500">
+            </div>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <span class="field-label">Unidade de medida</span>
+          <div class="pill-row pill-row-3" role="group" aria-label="Unidade de medida">
+            <button type="button" class="pill-option item-unit-pill is-active" data-item-unit="g">g (gramas)</button>
+            <button type="button" class="pill-option item-unit-pill" data-item-unit="ml">ml</button>
+            <button type="button" class="pill-option item-unit-pill" data-item-unit="un">un (unidade)</button>
+          </div>
+        </div>
+
+        <div class="field-block">
+          <label for="item-input-used-qty" class="field-label">Quantidade usada na receita</label>
+          <div class="currency-input-wrap currency-input-sm">
+            <input type="text" id="item-input-used-qty" inputmode="decimal" placeholder="100">
+            <span class="stepper-unit" id="item-used-unit-label">g</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="item-fixo-fields" hidden>
+        <div class="field-block">
+          <label for="item-input-fixed-price" class="field-label">Valor fechado por pedido (R$)</label>
+          <div class="currency-input-wrap currency-input-sm">
+            <span class="currency-prefix">R$</span>
+            <input type="text" id="item-input-fixed-price" inputmode="decimal" placeholder="12,00">
+          </div>
+        </div>
+      </div>
+
+      <div class="live-note tabular" id="item-modal-preview">
+        Custo calculado na receita: R$ 0,00
+      </div>
+
+      <div id="item-modal-error" class="form-error" hidden role="alert"></div>
+    </form>
+
+    <div class="sheet-footer">
+      <button type="button" id="btn-cancel-item-modal" class="btn-secondary">Cancelar</button>
+      <button type="submit" form="cake-item-form" id="btn-save-item-modal" class="btn-primary btn-sheet-done">Salvar item</button>
+    </div>
+  </section>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="./pricing.js"></script>
+  <script src="./cakePricing.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
